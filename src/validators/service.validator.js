@@ -87,8 +87,11 @@ const validateUpdateService = (req) => {
 
   const providedFields = Object.keys(body);
 
-  if (!hasAtLeastOneField(body, allowedFields)) {
-    errors.push("At least one field is required");
+  const hasImages =
+    Array.isArray(req.files?.images) && req.files.images.length > 0;
+
+  if (!hasAtLeastOneField(body, allowedFields) && !hasImages) {
+    errors.push("At least one field or image is required");
     return errors;
   }
 

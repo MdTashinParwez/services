@@ -155,10 +155,29 @@ const updateService = asyncHandler(async (req, res) => {
   const finalServiceType = serviceType ?? service.serviceType;
   const finalLocation = location ?? service.location;
 
+  const hasValidLocation =
+    typeof finalLocation === "string"
+      ? finalLocation.trim().length > 0
+      : Boolean(
+          finalLocation &&
+            typeof finalLocation === "object" &&
+            ((typeof finalLocation.address === "string" &&
+              finalLocation.address.trim().length > 0) ||
+              (typeof finalLocation.city === "string" &&
+                finalLocation.city.trim().length > 0) ||
+              (Array.isArray(finalLocation.coordinates) &&
+                finalLocation.coordinates.length === 2))
+        );
+
+  const isChangingServiceType =
+    serviceType !== undefined && serviceType !== service.serviceType;
+  const isUpdatingLocation = location !== undefined;
+
   if (
+    (isChangingServiceType || isUpdatingLocation) &&
     (finalServiceType === "onsite" ||
       finalServiceType === "hybrid") &&
-    !finalLocation?.trim()
+    !hasValidLocation
   ) {
     throw new apiError(
       400,
